@@ -190,7 +190,10 @@ sh-5.1$ openstack security group show basic
 Let see first if the Vm's are even reachable from the Compute node
 
 ```
-
+[root@rhoso-compute-bgp ~]# nc -zv 172.16.0.115 22
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+Ncat: Connected to 172.16.0.115:22.
+Ncat: 0 bytes sent, 0 bytes received in 0.05 seconds.
 ```
 
 Let see first if VM `test-serbver-non-bgp-node` wth Ip `172.16.0.115` is able to reach IP `172.16.0.188` for `test-server`
@@ -224,9 +227,47 @@ $ nc -vz 172.16.0.115 22
 
 ```
 
-Everything is reachable ! WHY ? 
+Looks like the rule has been applied to all the VM's ! WHY ? 
 
-Checking this with Engineering team
+Need to check this with Engineering team
+
+Lets remove the ssh rule and try to access via console on these VMs and ssh
+
+```
+sh-5.1$ openstack security group rule delete  10c9fbb8-8aa3-4007-826c-340288b919ac
+sh-5.1$ 
+sh-5.1$ 
+sh-5.1$ openstack security group rule list 
++--------------------------------------+-------------+-----------+-----------+------------+-----------+--------------------------------------+----------------------+--------------------------------------+
+| ID                                   | IP Protocol | Ethertype | IP Range  | Port Range | Direction | Remote Security Group                | Remote Address Group | Security Group                       |
++--------------------------------------+-------------+-----------+-----------+------------+-----------+--------------------------------------+----------------------+--------------------------------------+
+| 780be442-8ca4-40e9-854a-0f6c82247b21 | icmp        | IPv4      | 0.0.0.0/0 |            | ingress   | None                                 | None                 | d2328f1a-cea5-42de-b8ca-0097e299d1f3 |
+| 811f393d-3859-44ee-9880-cfb03bdd8761 | None        | IPv4      | 0.0.0.0/0 |            | ingress   | 4519d10c-9609-4270-8a9d-b3699a259a9b | None                 | 4519d10c-9609-4270-8a9d-b3699a259a9b |
+| 9af78539-57a2-448d-92a3-8ddd213ed821 | None        | IPv4      | 0.0.0.0/0 |            | egress    | None                                 | None                 | ba4899ac-cd26-4d4d-87a1-3dd245237d19 |
+| a1d0fe5e-1259-47bf-adb2-7ede681f5616 | None        | IPv4      | 0.0.0.0/0 |            | egress    | None                                 | None                 | 4519d10c-9609-4270-8a9d-b3699a259a9b |
+| a64a5558-0782-4071-8a10-b45f5ac13675 | tcp         | IPv4      | 0.0.0.0/0 | 8080:8080  | ingress   | None                                 | None                 | d2328f1a-cea5-42de-b8ca-0097e299d1f3 |
+| b08f0f6e-4e90-45a4-a642-621175ae9f15 | None        | IPv6      | ::/0      |            | ingress   | ba4899ac-cd26-4d4d-87a1-3dd245237d19 | None                 | ba4899ac-cd26-4d4d-87a1-3dd245237d19 |
+| becc0c5e-739c-486b-9051-81aab3a760bc | None        | IPv6      | ::/0      |            | egress    | None                                 | None                 | 4519d10c-9609-4270-8a9d-b3699a259a9b |
+| c8929ec1-44ea-4d4c-ad96-af97610b5dce | None        | IPv4      | 0.0.0.0/0 |            | ingress   | ba4899ac-cd26-4d4d-87a1-3dd245237d19 | None                 | ba4899ac-cd26-4d4d-87a1-3dd245237d19 |
+| e7e8cb76-ae55-40f2-ad9d-2e0423aeff6e | udp         | IPv4      | 0.0.0.0/0 | 53:53      | ingress   | None                                 | None                 | d2328f1a-cea5-42de-b8ca-0097e299d1f3 |
+| e97f55f6-5801-4bcd-bc57-bb8ff070f364 | None        | IPv6      | ::/0      |            | ingress   | 4519d10c-9609-4270-8a9d-b3699a259a9b | None                 | 4519d10c-9609-4270-8a9d-b3699a259a9b |
+| ee88d89a-d1c7-45d5-bdad-d348c1202493 | None        | IPv6      | ::/0      |            | egress    | None                                 | None                 | d2328f1a-cea5-42de-b8ca-0097e299d1f3 |
+| eedb868a-8c54-48d3-a45d-9165266b300f | None        | IPv6      | ::/0      |            | egress    | None                                 | None                 | ba4899ac-cd26-4d4d-87a1-3dd245237d19 |
+| fc0fa6d5-7604-447a-aac9-1df05d152e11 | None        | IPv4      | 0.0.0.0/0 |            | egress    | None                                 | None                 | d2328f1a-cea5-42de-b8ca-0097e299d1f3 |
++--------------------------------------+-------------+-----------+-----------+------------+-----------+--------------------------------------+----------------------+--------------------------------------+
+```
+
+Unable to SSH any VM
+
+```
+[root@rhoso-compute-bgp ~]# nc -zv 172.16.0.115 22
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+^C
+[root@rhoso-compute-bgp ~]# nc -zv 172.16.0.163 22
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+^C
+[root@rhoso-compute-bgp ~]# 
+```
 
 
 
