@@ -1,4 +1,4 @@
-# RHOSO / Neutron Address Groups Demo (NSX IPSet Equivalent)
+# RHOSO / Neutron Address Groups Demo 
 
 ## Goal
 Demonstrate how **Neutron Address Groups** can be used as an **NSX IPSet-like** construct in Red Hat OpenStack Services on OpenShift (RHOSO), by restricting **SSH (TCP/22)** access using a **Security Group rule** that references an **Address Group**.
